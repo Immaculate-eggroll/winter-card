@@ -42,3 +42,43 @@ updatePosition();
 window.addEventListener('scroll', scheduleUpdate, { passive: true });
 window.addEventListener('resize', scheduleUpdate);
 reducedMotion.addEventListener('change', scheduleUpdate);
+
+const star = document.querySelector('#final button');
+const secret = document.getElementById('secret');
+let holdTimer;
+let press;
+
+function cancelHold() {
+  clearTimeout(holdTimer);
+  press = null;
+  star.classList.remove('holding');
+}
+
+function reveal() {
+  cancelHold();
+  star.setAttribute('aria-expanded', 'true');
+  star.setAttribute('aria-label', 'Последняя звезда');
+  secret.setAttribute('aria-hidden', 'false');
+}
+
+star.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || star.getAttribute('aria-expanded') === 'true') return;
+  press = event;
+  star.setPointerCapture(event.pointerId);
+  star.classList.add('holding');
+  holdTimer = setTimeout(reveal, 1000);
+});
+star.addEventListener('pointermove', event => {
+  if (press?.pointerId === event.pointerId &&
+      Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) > 14) cancelHold();
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  star.addEventListener(type, cancelHold);
+}
+window.addEventListener('blur', cancelHold);
+document.addEventListener('visibilitychange', cancelHold);
+star.addEventListener('contextmenu', event => event.preventDefault());
+// Keyboard and assistive technologies activate the button without a pointer.
+star.addEventListener('click', event => {
+  if (event.detail === 0) reveal();
+});

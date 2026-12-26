@@ -206,3 +206,43 @@ html.scrolling { scroll-snap-type: y mandatory; }
   0% { background-position: 100% 0, center; }
   22%, 100% { background-position: 0 0, center; }
 }
+
+#final button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  width: 3.05rem;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#final button::before { pointer-events: none; }
+#final button:focus-visible { outline: 1px dotted var(--red); outline-offset: 6px; }
+#final button.holding { transform: scale(1.35); filter: brightness(1.24); }
+#secret {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+}
+#secret > div { overflow: hidden; }
+#secret p {
+  max-width: 16em;
+  margin: auto;
+  padding: 1.6em 0 .25em;
+  font-size: .94em;
+  text-wrap: balance;
+}
+#final [aria-expanded="true"] ~ #secret {
+  visibility: visible;
+  grid-template-rows: 1fr;
+  opacity: var(--visibility, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #final button { transition: transform .4s, filter .4s, opacity .32s; }
+  #final button.holding { transition-duration: 1s; }
+  #secret { transition: grid-template-rows .75s ease, opacity 1s ease .25s; }
+}

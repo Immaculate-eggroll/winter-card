@@ -55,6 +55,10 @@ function cancelHold() {
 }
 
 function reveal() {
+  const template = secret.querySelector("template");
+  if (!template) return;
+  template.replaceWith(template.content);
+  void secret.offsetHeight;
   cancelHold();
   star.setAttribute('aria-expanded', 'true');
   star.setAttribute('aria-label', 'Последняя звезда');
@@ -80,5 +84,5 @@ document.addEventListener('visibilitychange', cancelHold);
 star.addEventListener('contextmenu', event => event.preventDefault());
 // Keyboard and assistive technologies activate the button without a pointer.
 star.addEventListener('click', event => {
-  if (event.detail === 0) reveal();
+  if (event.detail === 0 && !event.pointerType && !event.sourceCapabilities?.firesTouchEvents) reveal();
 });
